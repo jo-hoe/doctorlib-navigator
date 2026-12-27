@@ -41,5 +41,15 @@ jobs:
           git config user.name "${{ github.actor }}"
           git config user.email "${{ github.actor }}@users.noreply.github.com"
           git add README.md charts/doctorlib-navigator/README.md
-          git diff --staged --quiet || git commit -m "docs: update chart badge and helm docs to ${VERSION} [skip ci]"
-          git push
+          if git diff --staged --quiet; then
+            echo "No badge or helm-docs changes to commit."
+            exit 0
+          fi
+          git commit -m "docs: update chart badge and helm docs to ${VERSION} [skip ci]"
+          # Pushing the docs commit back to a protected main can be rejected by branch
+          # protection (the GITHUB_TOKEN cannot satisfy required status checks on a direct
+          # push). That is cosmetic — the chart has already been published above — so a
+          # rejected push must not fail the release. Log a warning and continue.
+          if ! git push; then
+            echo "::warning::Could not push chart badge/helm-docs update to main (branch protection rejected the direct push). Chart was still published; update the README badge manually or via PR if needed."
+          fi
