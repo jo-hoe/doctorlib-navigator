@@ -4,8 +4,6 @@ metadata:
   name: {{ include "doctorlib-navigator.fullname" . }}-state
   labels:
     {{- include "doctorlib-navigator.labels" . | nindent 4 }}
-  annotations:
-    helm.sh/resource-policy: delete
 spec:
   accessModes:
     - ReadWriteOnce
